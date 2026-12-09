@@ -67,3 +67,47 @@ export const historyValidation = [
       return true;
     }),
 ];
+
+export const compareValidation = [
+  query('cities')
+    .notEmpty()
+    .withMessage('cities parameter is required')
+    .custom((value, { req }) => {
+      let parsed;
+      try {
+        parsed = typeof value === 'string' ? JSON.parse(value) : value;
+      } catch {
+        throw new Error('cities must be a valid JSON array');
+      }
+
+      if (!Array.isArray(parsed) || parsed.length < 1 || parsed.length > 4) {
+        throw new Error('Provide between 1 and 4 cities to compare');
+      }
+
+      const normalized = parsed.map((city, idx) => {
+        const lat = Number(city?.latitude);
+        const lon = Number(city?.longitude);
+        if (
+          !city ||
+          Number.isNaN(lat) ||
+          Number.isNaN(lon) ||
+          lat < -90 ||
+          lat > 90 ||
+          lon < -180 ||
+          lon > 180
+        ) {
+          throw new Error(`Invalid coordinates for city at index ${idx}`);
+        }
+        return {
+          name: typeof city.name === 'string' && city.name.trim() ? city.name.trim() : `${lat.toFixed(2)}, ${lon.toFixed(2)}`,
+          region: typeof city.region === 'string' ? city.region.trim() : null,
+          country: typeof city.country === 'string' ? city.country.trim() : null,
+          latitude: lat,
+          longitude: lon,
+        };
+      });
+
+      req.parsedCities = normalized;
+      return true;
+    }),
+];

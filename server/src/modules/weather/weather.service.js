@@ -74,3 +74,35 @@ export function getAirQuality(latitude, longitude) {
     return mapAirQuality(raw);
   });
 }
+
+export async function compareCitiesWeather(cities) {
+  const results = await Promise.all(
+    cities.map(async (city) => {
+      const [currentRes, forecastRes, airRes] = await Promise.allSettled([
+        getCurrentWeather(city.latitude, city.longitude),
+        getWeatherForecast(city.latitude, city.longitude, 7),
+        getAirQuality(city.latitude, city.longitude),
+      ]);
+
+      const errors = {};
+      const current = currentRes.status === 'fulfilled' ? currentRes.value.current : null;
+      if (currentRes.status === 'rejected') errors.current = currentRes.reason?.message || 'Unavailable';
+
+      const forecast = forecastRes.status === 'fulfilled' ? forecastRes.value : null;
+      if (forecastRes.status === 'rejected') errors.forecast = forecastRes.reason?.message || 'Unavailable';
+
+      const airQuality = airRes.status === 'fulfilled' ? airRes.value : null;
+      if (airRes.status === 'rejected') errors.airQuality = airRes.reason?.message || 'Unavailable';
+
+      return {
+        city,
+        current,
+        daily: forecast?.daily || [],
+        airQuality,
+        ...(Object.keys(errors).length > 0 && { errors }),
+      };
+    })
+  );
+
+  return results;
+}

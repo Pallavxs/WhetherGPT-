@@ -84,9 +84,17 @@ export const fetchAirQuality = createAsyncThunk(
   }
 );
 
+const DEFAULT_LOCATION = {
+  name: 'Bhopal',
+  region: 'Madhya Pradesh',
+  country: 'India',
+  latitude: 23.2599,
+  longitude: 77.4126,
+};
+
 const initialState = {
   searchResults: [],
-  selectedLocation: null,
+  selectedLocation: DEFAULT_LOCATION,
   current: null,
   forecast: null,
   history: null,

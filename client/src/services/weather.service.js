@@ -34,3 +34,10 @@ export async function getAirQualityRequest({ latitude, longitude }) {
   });
   return response.data;
 }
+
+export async function compareCitiesRequest(cities) {
+  const response = await api.get('/weather/compare', {
+    params: { cities: JSON.stringify(cities) },
+  });
+  return response.data;
+}

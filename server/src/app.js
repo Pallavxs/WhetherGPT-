@@ -9,10 +9,20 @@ import { errorHandler } from './middlewares/errorHandler.js';
 
 const app = express();
 
+// Trust first proxy (Railway/Vercel/reverse proxies) for accurate rate limiting
+app.set('trust proxy', 1);
+
+const allowedOrigins = env.CLIENT_URL.split(',').map((origin) => origin.trim());
+
 app.use(helmet());
 app.use(
   cors({
-    origin: env.CLIENT_URL,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
     credentials: true,
   })
 );

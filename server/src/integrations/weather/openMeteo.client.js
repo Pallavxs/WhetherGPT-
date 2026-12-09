@@ -18,16 +18,21 @@ async function requestJson(baseUrl, params) {
   }
 
   let response;
-  try {
-    response = await fetch(url, {
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      headers: { Accept: 'application/json' },
-    });
-  } catch (err) {
-    if (err.name === 'TimeoutError' || err.name === 'AbortError') {
-      throw new ApiError(504, 'Weather provider request timed out');
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      response = await fetch(url, {
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        headers: { Accept: 'application/json' },
+      });
+      break;
+    } catch (err) {
+      if (attempt === 1) {
+        if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+          throw new ApiError(504, 'Weather provider request timed out');
+        }
+        throw new ApiError(502, 'Unable to reach weather provider');
+      }
     }
-    throw new ApiError(502, 'Unable to reach weather provider');
   }
 
   let data;

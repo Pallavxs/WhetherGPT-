@@ -5,6 +5,7 @@ import { sendSuccess } from '../utils/apiResponse.js';
 import authRoutes from '../modules/auth/auth.routes.js';
 import userRoutes from '../modules/users/user.routes.js';
 import weatherRoutes from '../modules/weather/weather.routes.js';
+import conversationRoutes from '../modules/conversations/conversation.routes.js';
 
 const router = Router();
 
@@ -27,5 +28,6 @@ router.get('/health', (_req, res) => {
 router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
 router.use('/weather', weatherRoutes);
+router.use('/chat', conversationRoutes);
 
 export default router;

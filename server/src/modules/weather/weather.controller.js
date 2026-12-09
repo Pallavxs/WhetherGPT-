@@ -1,5 +1,6 @@
 import { sendSuccess } from '../../utils/apiResponse.js';
 import {
+  compareCitiesWeather,
   getAirQuality,
   getCurrentWeather,
   getHistoricalWeather,
@@ -65,6 +66,18 @@ export async function airQuality(req, res, next) {
     return sendSuccess(res, {
       message: 'Air quality retrieved',
       data,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function compare(req, res, next) {
+  try {
+    const comparisons = await compareCitiesWeather(req.parsedCities);
+    return sendSuccess(res, {
+      message: 'City weather comparison retrieved',
+      data: { comparisons },
     });
   } catch (err) {
     next(err);

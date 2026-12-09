@@ -17,7 +17,9 @@ if (!VALID_ENVS.includes(nodeEnv)) {
 }
 
 try {
-  new URL(clientUrl);
+  for (const origin of clientUrl.split(',')) {
+    new URL(origin.trim());
+  }
 } catch {
   console.error(`Invalid CLIENT_URL: ${clientUrl}`);
   process.exit(1);
@@ -33,6 +35,7 @@ export const env = {
   JWT_SECRET: optional('JWT_SECRET'),
   JWT_EXPIRES_IN: optional('JWT_EXPIRES_IN') || '7d',
   GEMINI_API_KEY: optional('GEMINI_API_KEY'),
+  GEMINI_MODEL: optional('GEMINI_MODEL') || 'gemini-3.5-flash-lite',
   REDIS_URL: optional('REDIS_URL'),
   FIREBASE_PROJECT_ID: optional('FIREBASE_PROJECT_ID'),
   FIREBASE_CLIENT_EMAIL: optional('FIREBASE_CLIENT_EMAIL'),
